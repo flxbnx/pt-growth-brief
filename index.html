@@ -10,7 +10,6 @@
 :root {
   --bg: #090D16;
   --surface: #12192B;
-  --surface-2: #19233B;
   --border: rgba(255, 255, 255, 0.11);
   --lime: #C5D63A;
   --lime-hover: #D6E74F;
@@ -32,14 +31,7 @@ html, body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-.gate {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
+.gate { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .gate-card {
   width: 100%;
   max-width: 410px;
@@ -62,23 +54,9 @@ html, body {
   justify-content: center;
   margin-bottom: 18px;
 }
-h1 {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  color: #FFFFFF;
-}
-.sub {
-  margin: 0 0 22px;
-  font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-.field-wrap {
-  position: relative;
-  margin-bottom: 14px;
-}
+h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; }
+.sub { margin: 0 0 22px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.field-wrap { position: relative; margin-bottom: 14px; }
 input[type="password"], input[type="text"] {
   width: 100%;
   padding: 13px 44px 13px 14px;
@@ -91,23 +69,8 @@ input[type="password"], input[type="text"] {
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-input:focus {
-  border-color: rgba(197, 214, 58, 0.65);
-  box-shadow: 0 0 0 3px rgba(197, 214, 58, 0.15);
-}
-.toggle-vis {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: 0;
-  color: var(--muted);
-  cursor: pointer;
-  padding: 6px;
-  display: flex;
-  align-items: center;
-}
+input:focus { border-color: rgba(197, 214, 58, 0.65); box-shadow: 0 0 0 3px rgba(197, 214, 58, 0.15); }
+.toggle-vis { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--muted); cursor: pointer; padding: 6px; display: flex; align-items: center; }
 .toggle-vis:hover { color: #FFFFFF; }
 .submit-btn {
   width: 100%;
@@ -119,36 +82,14 @@ input:focus {
   font-size: 14.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition: background 0.15s ease;
 }
 .submit-btn:hover { background: var(--lime-hover); }
 .submit-btn:disabled { opacity: 0.6; cursor: wait; }
-.status {
-  margin-top: 14px;
-  min-height: 20px;
-  font-size: 12.8px;
-  color: var(--muted);
-  text-align: center;
-}
+.status { margin-top: 14px; min-height: 20px; font-size: 12.8px; color: var(--muted); text-align: center; }
 .status.error { color: var(--err); font-weight: 600; }
-.foot {
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  font-size: 11.5px;
-  color: var(--muted);
-  text-align: center;
-}
-#appFrame {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #090D16;
-  display: none;
-  z-index: 20;
-}
+.foot { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 11.5px; color: var(--muted); text-align: center; }
+#appFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #090D16; display: none; z-index: 20; }
 </style>
 </head>
 <body>
@@ -197,13 +138,7 @@ input:focus {
 
   async function deriveKey(passphrase, saltBytes) {
     const enc = new TextEncoder();
-    const keyMaterial = await window.crypto.subtle.importKey(
-      'raw',
-      enc.encode(passphrase),
-      'PBKDF2',
-      false,
-      ['deriveKey']
-    );
+    const keyMaterial = await window.crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
     return window.crypto.subtle.deriveKey(
       { name: 'PBKDF2', salt: saltBytes, iterations: ITERATIONS, hash: 'SHA-256' },
       keyMaterial,
@@ -221,7 +156,7 @@ input:focus {
   }
 
   async function fetchArrayBuffer(relPath) {
-    const res = await fetch(relPath, { cache: 'force-cache' });
+    const res = await fetch(relPath, { cache: 'no-cache' });
     if (!res.ok) throw new Error('Asset fetch failed (' + res.status + ')');
     return res.arrayBuffer();
   }
@@ -274,11 +209,7 @@ input:focus {
     const tab = window.open('', '_blank');
     try {
       const url = await getBlobUrl(logicalPath);
-      if (tab) {
-        tab.location.href = url;
-      } else {
-        window.open(url, '_blank');
-      }
+      if (tab) { tab.location.href = url; } else { window.open(url, '_blank'); }
     } catch (err) {
       if (tab) tab.close();
       throw err;
@@ -302,14 +233,7 @@ input:focus {
     passInput.focus();
   }
 
-  window.__VAULT__ = {
-    getBlob,
-    getBlobUrl,
-    getText,
-    download,
-    openNewTab,
-    lock,
-  };
+  window.__VAULT__ = { getBlob, getBlobUrl, getText, download, openNewTab, lock };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
