@@ -2,9 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Private Partner Showcase</title>
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#090D16" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Peptide Tracker · Private Partner Portal</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090D16'/%3E%3Crect x='9' y='15' width='14' height='10' rx='2' fill='none' stroke='%23C5D63A' stroke-width='2.2'/%3E%3Cpath d='M12 15v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%23C5D63A' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
 <style>
 :root {
@@ -24,56 +28,126 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-  background: radial-gradient(circle at 20% 15%, rgba(197, 214, 58, 0.08), transparent 45%),
-              radial-gradient(circle at 80% 85%, rgba(96, 165, 250, 0.08), transparent 45%),
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+  background: radial-gradient(circle at 20% 15%, rgba(197, 214, 58, 0.09), transparent 45%),
+              radial-gradient(circle at 80% 85%, rgba(96, 165, 250, 0.10), transparent 45%),
               var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-.gate { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.gate-card {
-  width: 100%;
-  max-width: 410px;
-  background: rgba(18, 25, 43, 0.92);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 32px 28px 28px;
-  box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.8);
-}
-.shield {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(197, 214, 58, 0.13);
-  border: 1px solid rgba(197, 214, 58, 0.38);
-  color: var(--lime);
+.gate {
+  position: fixed;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  padding: 20px;
+  overflow-y: auto;
 }
-h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; }
-.sub { margin: 0 0 22px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
-.field-wrap { position: relative; margin-bottom: 14px; }
-input[type="password"], input[type="text"] {
+.gate.hidden { display: none; }
+.gate-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(18, 25, 43, 0.94);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 30px 26px 26px;
+  box-shadow: 0 28px 70px -24px rgba(0, 0, 0, 0.8);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(197, 214, 58, 0.13);
+  color: var(--lime);
+  border: 1px solid rgba(197, 214, 58, 0.38);
+}
+h1 {
+  margin: 15px 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+.sub {
+  margin: 0 0 20px;
+  font-size: 13.4px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.sr-user {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+input[type="password"], input[type="text"].pw {
   width: 100%;
   padding: 13px 44px 13px 14px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: #0B101D;
   color: #FFFFFF;
-  font-size: 14.5px;
+  font-size: 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-input:focus { border-color: rgba(197, 214, 58, 0.65); box-shadow: 0 0 0 3px rgba(197, 214, 58, 0.15); }
-.toggle-vis { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--muted); cursor: pointer; padding: 6px; display: flex; align-items: center; }
-.toggle-vis:hover { color: #FFFFFF; }
+input:focus {
+  border-color: rgba(197, 214, 58, 0.65);
+  box-shadow: 0 0 0 3px rgba(197, 214, 58, 0.15);
+}
+.toggle-vis {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.toggle-vis:hover { color: #FFFFFF; background: rgba(255,255,255,0.06); }
+.remember-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.8px;
+  color: #C4CDE2;
+}
+.remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.remember-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
 .submit-btn {
   width: 100%;
+  margin-top: 14px;
   padding: 13px 16px;
   border-radius: 12px;
   border: 0;
@@ -82,68 +156,248 @@ input:focus { border-color: rgba(197, 214, 58, 0.65); box-shadow: 0 0 0 3px rgba
   font-size: 14.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.08s ease;
 }
-.submit-btn:hover { background: var(--lime-hover); }
+.submit-btn:hover:not(:disabled) { background: var(--lime-hover); }
+.submit-btn:active:not(:disabled) { transform: translateY(1px); }
 .submit-btn:disabled { opacity: 0.6; cursor: wait; }
-.status { margin-top: 14px; min-height: 20px; font-size: 12.8px; color: var(--muted); text-align: center; }
+.status {
+  margin-top: 12px;
+  min-height: 18px;
+  font-size: 12.6px;
+  color: var(--muted);
+  text-align: center;
+}
 .status.error { color: var(--err); font-weight: 600; }
-.foot { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); font-size: 11.5px; color: var(--muted); text-align: center; }
-#appFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #090D16; display: none; z-index: 20; }
+.foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11.4px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Unlocked Shell + Mobile-First Workspace Switcher */
+#shell {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: #090D16;
+}
+#shell.open { display: flex; }
+.hub-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(6px, env(safe-area-inset-top)) 10px 6px;
+  background: #0E1526;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  z-index: 25;
+}
+.hub-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.hub-tabs::-webkit-scrollbar { display: none; }
+.hub-btn {
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: #CBD5E1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.hub-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.hub-btn.active {
+  background: var(--lime);
+  color: #0B0F1A;
+  border-color: var(--lime);
+}
+.hub-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.seat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 750;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #F1F5F9;
+  white-space: nowrap;
+}
+.seat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.hub-lock {
+  border: 1px solid rgba(251,113,133,0.34);
+  background: rgba(244,63,94,0.13);
+  color: #FDA4AF;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 11.8px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hub-lock:hover { background: rgba(244,63,94,0.24); }
+#appFrame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #F4F6FA;
+}
+@media (max-width: 440px) {
+  .hub-btn { padding: 6px 8px; font-size: 11.6px; }
+  .seat-pill { display: none; }
+}
 </style>
 </head>
 <body>
-<div class="gate" id="gateScreen">
-  <form class="gate-card" id="unlockForm" autocomplete="off">
-    <div class="shield" aria-hidden="true">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-    </div>
-    <h1>Private Partner Showcase</h1>
-    <p class="sub">Enter your partner access code to decrypt and view this private showcase locally in your browser.</p>
+<main class="gate" id="gateScreen">
+  <form class="gate-card" id="unlockForm" method="post" action="javascript:void(0)" autocomplete="on">
+    <span class="pill">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Encrypted Partner Portal</span>
+    </span>
+    <h1>Peptide Tracker Partner Hub</h1>
+    <p class="sub">Sign in once with your personal Felix, Kevin, or JP access code to unlock live shared comments &amp; the full showcase (Face ID / password-manager autofill + 30-day stay signed in).</p>
+    <input class="sr-user" type="text" name="username" value="peptide-tracker-partner" autocomplete="username" tabindex="-1" aria-hidden="true" />
     <div class="field-wrap">
-      <input id="passInput" type="password" placeholder="Enter access code" autocomplete="current-password" required autofocus />
-      <button type="button" class="toggle-vis" id="toggleVis" aria-label="Toggle visibility">
+      <input id="passInput" class="pw" name="password" type="password" placeholder="Enter personal access code" autocomplete="current-password" required autofocus />
+      <button type="button" class="toggle-vis" id="toggleVis" aria-label="Toggle access code visibility" title="Show or hide access code">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
-    <button type="submit" class="submit-btn" id="unlockBtn">Unlock Showcase</button>
+    <div class="remember-row">
+      <label class="remember-label">
+        <input type="checkbox" id="rememberChk" checked />
+        <span>Remember on this device (30 days)</span>
+      </label>
+    </div>
+    <button type="submit" class="submit-btn" id="unlockBtn">Sign In &amp; Unlock Portal →</button>
     <div class="status" id="statusMsg" role="status" aria-live="polite"></div>
-    <div class="foot">Client-side AES-256-GCM decryption · Key stays in memory only</div>
+    <div class="foot">
+      <span>AES-256-GCM Vault</span>
+      <span>Live Shared Sync</span>
+    </div>
   </form>
+</main>
+
+<div id="shell">
+  <div class="hub-bar">
+    <div class="hub-tabs">
+      <button class="hub-btn" id="btnViewReview" type="button">💬 Partner Review</button>
+      <button class="hub-btn" id="btnViewShowcase" type="button">📊 Showcase</button>
+    </div>
+    <div class="hub-right">
+      <span class="seat-pill" id="topSeatPill"><span class="seat-dot" id="topSeatDot"></span><span id="topSeatName">Partner</span></span>
+      <button class="hub-lock" id="btnTopLock" type="button" title="Lock portal & clear saved session on this device">🔒 Lock</button>
+    </div>
+  </div>
+  <iframe id="appFrame" title="Partner Growth Portal"></iframe>
 </div>
-<iframe id="appFrame" title="Partner Showcase"></iframe>
 
 <script>
 (() => {
   const ITERATIONS = 600000;
+  const COLLAB_API_URL = 'https://pt-partner-collab-api-ynst56wz7a-uc.a.run.app';
+  const SESSION_KEY = 'pt_partner_session_v1';
+  const REMEMBER_MS = 30 * 24 * 60 * 60 * 1000;
+
   const gateScreen = document.getElementById('gateScreen');
+  const shell = document.getElementById('shell');
   const appFrame = document.getElementById('appFrame');
   const form = document.getElementById('unlockForm');
   const passInput = document.getElementById('passInput');
+  const rememberChk = document.getElementById('rememberChk');
   const unlockBtn = document.getElementById('unlockBtn');
   const statusMsg = document.getElementById('statusMsg');
   const toggleVis = document.getElementById('toggleVis');
+  const btnViewReview = document.getElementById('btnViewReview');
+  const btnViewShowcase = document.getElementById('btnViewShowcase');
+  const btnTopLock = document.getElementById('btnTopLock');
+  const topSeatDot = document.getElementById('topSeatDot');
+  const topSeatName = document.getElementById('topSeatName');
+
+  let activeKey = null;
+  let manifest = null;
+  let showcaseHtmlCache = null;
+  let reviewHtmlCache = null;
+  let collabSession = null;
+
+  const blobCache = new Map();
+  const urlCache = new Map();
+  const pendingCache = new Map();
+  const textDecoder = new TextDecoder();
+
+  function parseHashParams() {
+    const raw = (location.hash || '').replace(/^#/, '');
+    const out = { view: '', k: '', rawHash: raw };
+    if (!raw) return out;
+    if (raw === 'review' || raw === 'showcase') {
+      out.view = raw;
+      return out;
+    }
+    if (raw.includes('=')) {
+      const sp = new URLSearchParams(raw);
+      if (sp.get('k')) out.k = sp.get('k');
+      if (sp.get('view')) out.view = sp.get('view');
+      if (raw.startsWith('review&')) out.view = 'review';
+      if (raw.startsWith('showcase&')) out.view = 'showcase';
+    }
+    return out;
+  }
+
+  const initHash = parseHashParams();
+  if (initHash.k) {
+    const cleanHash = initHash.view ? ('#' + initHash.view) : '#review';
+    try { history.replaceState(null, '', location.pathname + location.search + cleanHash); } catch (e) {}
+  }
 
   toggleVis.addEventListener('click', () => {
     passInput.type = passInput.type === 'password' ? 'text' : 'password';
     passInput.focus();
   });
 
-  let activeKey = null;
-  let manifest = null;
-  const blobCache = new Map();
-  const urlCache = new Map();
-  const pendingCache = new Map();
-  const textDecoder = new TextDecoder();
+  function setStatus(msg, isError) {
+    statusMsg.className = isError ? 'status error' : 'status';
+    statusMsg.textContent = msg || '';
+  }
 
-  async function deriveKey(passphrase, saltBytes) {
+  function bytesToHex(u8) {
+    return Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function deriveKey(passphrase, saltBytes, extractable) {
     const enc = new TextEncoder();
     const keyMaterial = await window.crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
     return window.crypto.subtle.deriveKey(
       { name: 'PBKDF2', salt: saltBytes, iterations: ITERATIONS, hash: 'SHA-256' },
       keyMaterial,
       { name: 'AES-GCM', length: 256 },
-      false,
+      Boolean(extractable),
       ['decrypt']
     );
   }
@@ -199,7 +453,7 @@ input:focus { border-color: rgba(197, 214, 58, 0.65); box-shadow: 0 0 0 3px rgba
     const url = await getBlobUrl(logicalPath);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filenameOverride || (entry && entry.name) || 'download';
+    a.download = filenameOverride || (entry && entry.name) || logicalPath.split('/').pop() || 'download';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -216,63 +470,215 @@ input:focus { border-color: rgba(197, 214, 58, 0.65); box-shadow: 0 0 0 3px rgba
     }
   }
 
+  async function switchView(view) {
+    if (!activeKey || !manifest) return;
+    const target = (view === 'review' && manifest.review) ? 'review' : 'showcase';
+    btnViewReview.classList.toggle('active', target === 'review');
+    btnViewShowcase.classList.toggle('active', target === 'showcase');
+    try {
+      history.replaceState(null, '', location.pathname + location.search + (target === 'review' ? '#review' : '#showcase'));
+    } catch (e) {}
+
+    if (target === 'review') {
+      if (!reviewHtmlCache) {
+        const raw = await fetchArrayBuffer('vault/' + manifest.review);
+        const plain = await decryptChunk(activeKey, raw, 0);
+        reviewHtmlCache = textDecoder.decode(plain);
+      }
+      appFrame.style.background = '#F4F6FA';
+      appFrame.srcdoc = reviewHtmlCache;
+      document.title = 'Peptide Tracker · Shared Partner Review';
+    } else {
+      if (!showcaseHtmlCache) {
+        const raw = await fetchArrayBuffer('vault/' + manifest.app);
+        const plain = await decryptChunk(activeKey, raw, 0);
+        showcaseHtmlCache = textDecoder.decode(plain);
+      }
+      appFrame.style.background = '#090D16';
+      appFrame.srcdoc = showcaseHtmlCache;
+      document.title = 'Peptide Tracker · Partner Growth Showcase';
+    }
+  }
+
+  function clearSavedSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
   function lock() {
+    clearSavedSession();
     urlCache.forEach(url => { try { URL.revokeObjectURL(url); } catch {} });
     urlCache.clear();
     blobCache.clear();
     pendingCache.clear();
     activeKey = null;
     manifest = null;
-    appFrame.style.display = 'none';
+    showcaseHtmlCache = null;
+    reviewHtmlCache = null;
+    collabSession = null;
+    delete window.__COLLAB__;
+    shell.classList.remove('open');
     appFrame.removeAttribute('srcdoc');
-    gateScreen.style.display = 'flex';
-    document.title = 'Private Partner Showcase';
+    gateScreen.classList.remove('hidden');
+    document.title = 'Peptide Tracker · Private Partner Portal';
     passInput.value = '';
-    statusMsg.className = 'status';
-    statusMsg.textContent = 'Session locked.';
-    passInput.focus();
+    setStatus('Portal locked & saved session cleared on this device.', false);
+    setTimeout(() => passInput.focus(), 50);
   }
 
-  window.__VAULT__ = { getBlob, getBlobUrl, getText, download, openNewTab, lock };
+  window.__VAULT__ = { getBlob, getBlobUrl, getText, download, openNewTab, switchView, lock };
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pass = passInput.value;
-    if (!pass) return;
+  async function finishUnlock(key, parsedManifest, saltHex, sessionObj, shouldRemember, preferredView) {
+    activeKey = key;
+    manifest = parsedManifest;
+    collabSession = sessionObj || null;
 
-    unlockBtn.disabled = true;
-    statusMsg.className = 'status';
-    statusMsg.textContent = 'Deriving key & verifying access…';
+    if (collabSession) {
+      window.__COLLAB__ = {
+        apiUrl: COLLAB_API_URL,
+        token: collabSession.token,
+        user: collabSession.user
+      };
+      topSeatDot.style.background = collabSession.user.color || '#C5D63A';
+      topSeatName.textContent = collabSession.user.name;
+    } else {
+      delete window.__COLLAB__;
+      topSeatDot.style.background = '#94A3B8';
+      topSeatName.textContent = 'Read-Only';
+    }
 
+    if (shouldRemember) {
+      try {
+        const jwk = await crypto.subtle.exportKey('jwk', key);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          jwk,
+          saltHex,
+          collab: collabSession,
+          exp: Date.now() + REMEMBER_MS
+        }));
+      } catch (e) {}
+    } else {
+      clearSavedSession();
+    }
+
+    passInput.value = '';
+    setStatus('', false);
+    gateScreen.classList.add('hidden');
+    shell.classList.add('open');
+
+    const defaultView = collabSession ? 'review' : 'showcase';
+    const startView = (preferredView === 'review' || preferredView === 'showcase') ? preferredView : defaultView;
+    await switchView(startView);
+  }
+
+  async function attemptServerSeatLogin(passcode) {
     try {
+      const res = await fetch(COLLAB_API_URL + '/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data.ok && data.token && data.user && data.vaultKey) {
+        return data;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function unlockWithCode(passcode, shouldRemember, preferredView) {
+    unlockBtn.disabled = true;
+    setStatus('Verifying access & unlocking vault…', false);
+    try {
+      // 1. Try individual partner seat login (Felix / Kevin / JP)
+      const seat = await attemptServerSeatLogin(passcode.trim());
+      const vaultPass = seat ? seat.vaultKey : passcode.trim();
+
+      // 2. Decrypt encrypted partner vault locally (works for BOTH personal seat & legacy showcase code!)
       const mRaw = await fetchArrayBuffer('vault/manifest.enc');
       const mBytes = new Uint8Array(mRaw);
       const salt = mBytes.slice(0, 16);
-      const key = await deriveKey(pass, salt);
+      const key = await deriveKey(vaultPass, salt, shouldRemember);
       const mPlain = await decryptChunk(key, mRaw, 16);
       const parsed = JSON.parse(textDecoder.decode(mPlain));
 
-      statusMsg.textContent = 'Decrypting showcase…';
-      const appRaw = await fetchArrayBuffer('vault/' + parsed.app);
-      const appPlain = await decryptChunk(key, appRaw, 0);
-      const appHtml = textDecoder.decode(appPlain);
-
-      activeKey = key;
-      manifest = parsed;
-      passInput.value = '';
-      gateScreen.style.display = 'none';
-      appFrame.style.display = 'block';
-      appFrame.srcdoc = appHtml;
-      document.title = 'Partner Growth Showcase';
-      statusMsg.textContent = '';
+      const sessionObj = seat ? { token: seat.token, user: seat.user, expiresAt: seat.expiresAt } : null;
+      await finishUnlock(key, parsed, bytesToHex(salt), sessionObj, shouldRemember, preferredView);
     } catch (err) {
-      statusMsg.className = 'status error';
-      statusMsg.textContent = 'Invalid access code. Please check and try again.';
+      activeKey = null;
+      manifest = null;
+      collabSession = null;
+      setStatus('Invalid access code. Please check your personal code and try again.', true);
       passInput.select();
     } finally {
       unlockBtn.disabled = false;
     }
+  }
+
+  async function tryAutoUnlock() {
+    // Priority 1: 1-tap #review&k=<code> link (already stripped from address bar!)
+    if (initHash.k) {
+      await unlockWithCode(initHash.k, true, initHash.view || 'review');
+      return;
+    }
+    // Priority 2: 30-day remembered device session
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch {}
+    if (!saved || !saved.jwk || !saved.exp || Date.now() > saved.exp) {
+      clearSavedSession();
+      return;
+    }
+    unlockBtn.disabled = true;
+    setStatus('Restoring saved session…', false);
+    try {
+      const mRaw = await fetchArrayBuffer('vault/manifest.enc');
+      const mBytes = new Uint8Array(mRaw);
+      const salt = mBytes.slice(0, 16);
+      if (saved.saltHex && bytesToHex(salt) !== saved.saltHex) throw new Error('Salt rotated');
+      const key = await crypto.subtle.importKey('jwk', saved.jwk, { name: 'AES-GCM' }, true, ['decrypt']);
+      const mPlain = await decryptChunk(key, mRaw, 16);
+      const parsed = JSON.parse(textDecoder.decode(mPlain));
+      const sessionObj = (saved.collab && saved.collab.token && saved.collab.user) ? saved.collab : null;
+      await finishUnlock(key, parsed, bytesToHex(salt), sessionObj, true, initHash.view || '');
+    } catch {
+      clearSavedSession();
+      setStatus('', false);
+    } finally {
+      unlockBtn.disabled = false;
+    }
+  }
+
+  btnViewReview.addEventListener('click', () => switchView('review'));
+  btnViewShowcase.addEventListener('click', () => switchView('showcase'));
+  btnTopLock.addEventListener('click', lock);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = passInput.value;
+    if (!code) return;
+    await unlockWithCode(code, rememberChk.checked, initHash.view || '');
   });
+
+  window.addEventListener('hashchange', async () => {
+    const h = parseHashParams();
+    if (h.k) {
+      const cleanHash = h.view ? ('#' + h.view) : '#review';
+      try { history.replaceState(null, '', location.pathname + location.search + cleanHash); } catch (e) {}
+      if (!activeKey) {
+        await unlockWithCode(h.k, true, h.view || 'review');
+      } else if (h.view) {
+        await switchView(h.view);
+      }
+      return;
+    }
+    if (activeKey && (h.view === 'review' || h.view === 'showcase')) {
+      await switchView(h.view);
+    }
+  });
+
+  tryAutoUnlock();
 })();
 </script>
 </body>
