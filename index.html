@@ -261,6 +261,85 @@ input:focus {
   white-space: nowrap;
 }
 .hub-lock:hover { background: rgba(244,63,94,0.24); }
+.proto-bar {
+  flex: 0 0 auto;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #0B1120;
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  z-index: 24;
+}
+.proto-bar::-webkit-scrollbar { display: none; }
+.proto-bar.show { display: flex; }
+.proto-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.proto-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255,255,255,0.12);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.proto-pill {
+  border: 1px solid rgba(255,255,255,0.13);
+  background: rgba(255,255,255,0.04);
+  color: #CBD5E1;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.proto-pill:hover { background: rgba(255,255,255,0.11); color: #fff; }
+.proto-pill.active {
+  background: rgba(197, 214, 58, 0.18);
+  border-color: rgba(197, 214, 58, 0.65);
+  color: #E2F26B;
+}
+.proto-exp {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  color: #94A3B8;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.proto-exp:hover { color: #F8FAFC; border-color: rgba(255,255,255,0.3); }
+.proto-exp.active {
+  background: #1E293B;
+  color: #F8FAFC;
+  border-color: rgba(96, 165, 250, 0.75);
+}
+.proto-copy {
+  border: 1px solid rgba(197, 214, 58, 0.35);
+  background: rgba(197, 214, 58, 0.1);
+  color: var(--lime);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.4px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.proto-copy:hover { background: rgba(197, 214, 58, 0.2); }
 #appFrame {
   flex: 1 1 auto;
   width: 100%;
@@ -309,12 +388,30 @@ input:focus {
   <div class="hub-bar">
     <div class="hub-tabs">
       <button class="hub-btn" id="btnViewReview" type="button">💬 Partner Review</button>
+      <button class="hub-btn" id="btnViewPrototypes" type="button">📱 Prototypes</button>
       <button class="hub-btn" id="btnViewShowcase" type="button">📊 Showcase</button>
     </div>
     <div class="hub-right">
       <span class="seat-pill" id="topSeatPill"><span class="seat-dot" id="topSeatDot"></span><span id="topSeatName">Partner</span></span>
       <button class="hub-lock" id="btnTopLock" type="button" title="Lock portal & clear saved session on this device">🔒 Lock</button>
     </div>
+  </div>
+  <div class="proto-bar" id="protoBar" aria-label="Interactive Prototype Selector">
+    <div class="proto-group">
+      <button class="proto-pill" data-proto-demo="ios" type="button">📱 iOS Simulator (6 Flows)</button>
+      <button class="proto-pill" data-proto-demo="calculator" type="button">🌐 Web Calculator SEO</button>
+      <button class="proto-pill" data-proto-demo="clinic" type="button">🏥 Clinic Portal</button>
+      <span class="proto-sep" id="protoExpSep"></span>
+      <div class="proto-group" id="protoExpGroup">
+        <button class="proto-exp" data-proto-exp="exp01" type="button" title="Pre-Wall First Entry">EXP-01</button>
+        <button class="proto-exp" data-proto-exp="exp02" type="button" title="1-Tap Apple/Google SSO">EXP-02</button>
+        <button class="proto-exp" data-proto-exp="exp08" type="button" title="Discreet Reminder Primer">EXP-08</button>
+        <button class="proto-exp" data-proto-exp="exp03" type="button" title="Dose #3 Friend Share Sheet">EXP-03</button>
+        <button class="proto-exp" data-proto-exp="exp04" type="button" title="7-Day Streak Founding Prompt">EXP-04</button>
+        <button class="proto-exp" data-proto-exp="exp05" type="button" title="Renewal Save / Exit Survey">EXP-05</button>
+      </div>
+    </div>
+    <button class="proto-copy" id="btnCopyProtoLink" type="button" title="Copy direct link to this prototype view">🔗 Copy Link</button>
   </div>
   <iframe id="appFrame" title="Partner Growth Portal"></iframe>
 </div>
@@ -336,27 +433,68 @@ input:focus {
   const statusMsg = document.getElementById('statusMsg');
   const toggleVis = document.getElementById('toggleVis');
   const btnViewReview = document.getElementById('btnViewReview');
+  const btnViewPrototypes = document.getElementById('btnViewPrototypes');
   const btnViewShowcase = document.getElementById('btnViewShowcase');
+  const protoBar = document.getElementById('protoBar');
+  const protoExpSep = document.getElementById('protoExpSep');
+  const protoExpGroup = document.getElementById('protoExpGroup');
+  const btnCopyProtoLink = document.getElementById('btnCopyProtoLink');
   const btnTopLock = document.getElementById('btnTopLock');
   const topSeatDot = document.getElementById('topSeatDot');
   const topSeatName = document.getElementById('topSeatName');
+
+  const PROTO_DEMOS = {
+    ios: { path: 'demos/jp-ux-prototypes.html', title: 'Peptide Tracker · Interactive iOS Prototypes', bg: '#090D16' },
+    calculator: { path: 'demos/web-calculator-seo-preview.html', title: 'Peptide Tracker · Web Calculator SEO Preview', bg: '#0E121B' },
+    clinic: { path: 'demos/clinic-portal-smoke-test.html', title: 'Peptide Tracker · Clinic Portal Preview', bg: '#0B1120' }
+  };
+  const VALID_EXPS = new Set(['exp01', 'exp02', 'exp08', 'exp03', 'exp04', 'exp05']);
 
   let activeKey = null;
   let manifest = null;
   let showcaseHtmlCache = null;
   let reviewHtmlCache = null;
   let collabSession = null;
+  let currentView = '';
+  let currentProtoDemo = 'ios';
+  let currentProtoExp = 'exp01';
+  let loadedProtoDemo = '';
+  const protoHtmlCache = new Map();
 
   const blobCache = new Map();
   const urlCache = new Map();
   const pendingCache = new Map();
   const textDecoder = new TextDecoder();
 
+  function normalizeExp(val) {
+    if (!val) return '';
+    const cleaned = String(val).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    return VALID_EXPS.has(cleaned) ? cleaned : '';
+  }
+
+  function normalizeDemo(val) {
+    if (!val) return '';
+    const c = String(val).trim().toLowerCase();
+    if (c === 'ios' || c === 'iphone' || c === 'ux' || c === 'sim') return 'ios';
+    if (c === 'calculator' || c === 'calc' || c === 'seo' || c === 'web') return 'calculator';
+    if (c === 'clinic' || c === 'portal') return 'clinic';
+    return '';
+  }
+
+  function buildProtoHash(demo, exp) {
+    const d = normalizeDemo(demo) || 'ios';
+    if (d === 'ios') {
+      const e = normalizeExp(exp) || 'exp01';
+      return '#prototypes&exp=' + e.toUpperCase().replace('EXP', 'EXP-');
+    }
+    return '#prototypes&demo=' + d;
+  }
+
   function parseHashParams() {
     const raw = (location.hash || '').replace(/^#/, '');
-    const out = { view: '', k: '', rawHash: raw };
+    const out = { view: '', demo: '', exp: '', k: '', rawHash: raw };
     if (!raw) return out;
-    if (raw === 'review' || raw === 'showcase') {
+    if (raw === 'review' || raw === 'showcase' || raw === 'prototypes') {
       out.view = raw;
       return out;
     }
@@ -364,15 +502,23 @@ input:focus {
       const sp = new URLSearchParams(raw);
       if (sp.get('k')) out.k = sp.get('k');
       if (sp.get('view')) out.view = sp.get('view');
+      if (sp.get('demo')) out.demo = normalizeDemo(sp.get('demo'));
+      if (sp.get('exp')) out.exp = normalizeExp(sp.get('exp'));
       if (raw.startsWith('review&')) out.view = 'review';
       if (raw.startsWith('showcase&')) out.view = 'showcase';
+      if (raw.startsWith('prototypes&')) out.view = 'prototypes';
+      if (!out.view && (out.demo || out.exp)) out.view = 'prototypes';
     }
     return out;
   }
 
   const initHash = parseHashParams();
+  if (initHash.demo) currentProtoDemo = initHash.demo;
+  if (initHash.exp) currentProtoExp = initHash.exp;
   if (initHash.k) {
-    const cleanHash = initHash.view ? ('#' + initHash.view) : '#review';
+    const cleanHash = initHash.view === 'prototypes'
+      ? buildProtoHash(initHash.demo || 'ios', initHash.exp || 'exp01')
+      : (initHash.view ? ('#' + initHash.view) : '#review');
     try { history.replaceState(null, '', location.pathname + location.search + cleanHash); } catch (e) {}
   }
 
@@ -470,11 +616,100 @@ input:focus {
     }
   }
 
-  async function switchView(view) {
+  function updateProtoBarUI() {
+    const show = currentView === 'prototypes';
+    protoBar.classList.toggle('show', show);
+    const showExps = show && currentProtoDemo === 'ios';
+    protoExpSep.style.display = showExps ? '' : 'none';
+    protoExpGroup.style.display = showExps ? 'flex' : 'none';
+    protoBar.querySelectorAll('[data-proto-demo]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.protoDemo === currentProtoDemo);
+    });
+    protoBar.querySelectorAll('[data-proto-exp]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.protoExp === currentProtoExp);
+    });
+  }
+
+  function wireIosFlowSync() {
+    try {
+      const doc = appFrame.contentDocument;
+      if (!doc) return;
+      doc.querySelectorAll('.flow-tab[data-flow]').forEach(btn => {
+        if (btn.dataset.ptSynced) return;
+        btn.dataset.ptSynced = '1';
+        btn.addEventListener('click', () => {
+          const f = normalizeExp(btn.dataset.flow);
+          if (f && currentView === 'prototypes' && currentProtoDemo === 'ios') {
+            currentProtoExp = f;
+            updateProtoBarUI();
+            try { history.replaceState(null, '', location.pathname + location.search + buildProtoHash('ios', f)); } catch (e) {}
+          }
+        });
+      });
+    } catch (e) {}
+  }
+
+  async function openPrototype(demo, exp) {
     if (!activeKey || !manifest) return;
+    const targetDemo = normalizeDemo(demo) || currentProtoDemo || 'ios';
+    const targetExp = normalizeExp(exp) || currentProtoExp || 'exp01';
+    const cfg = PROTO_DEMOS[targetDemo] || PROTO_DEMOS.ios;
+    const sameIosAlreadyLoaded = (currentView === 'prototypes' && loadedProtoDemo === 'ios' && targetDemo === 'ios');
+
+    currentView = 'prototypes';
+    currentProtoDemo = targetDemo;
+    if (targetDemo === 'ios') currentProtoExp = targetExp;
+
+    btnViewReview.classList.remove('active');
+    btnViewShowcase.classList.remove('active');
+    btnViewPrototypes.classList.add('active');
+    updateProtoBarUI();
+    try {
+      history.replaceState(null, '', location.pathname + location.search + buildProtoHash(targetDemo, targetExp));
+    } catch (e) {}
+
+    if (sameIosAlreadyLoaded) {
+      try {
+        const btn = appFrame.contentDocument && appFrame.contentDocument.querySelector('.flow-tab[data-flow="' + targetExp + '"]');
+        if (btn) {
+          btn.click();
+          return;
+        }
+      } catch (e) {}
+    }
+
+    let html = protoHtmlCache.get(cfg.path);
+    if (!html) {
+      html = await getText(cfg.path);
+      protoHtmlCache.set(cfg.path, html);
+    }
+
+    let renderHtml = html;
+    if (targetDemo === 'ios' && targetExp !== 'exp01') {
+      renderHtml = html.replace("switchFlow('exp01');", "switchFlow('" + targetExp + "');");
+    }
+
+    loadedProtoDemo = targetDemo;
+    appFrame.style.background = cfg.bg;
+    appFrame.onload = targetDemo === 'ios' ? wireIosFlowSync : null;
+    appFrame.srcdoc = renderHtml;
+    document.title = cfg.title;
+  }
+
+  async function switchView(view, opts) {
+    if (!activeKey || !manifest) return;
+    if (view === 'prototypes') {
+      await openPrototype(opts && opts.demo, opts && opts.exp);
+      return;
+    }
     const target = (view === 'review' && manifest.review) ? 'review' : 'showcase';
+    currentView = target;
+    loadedProtoDemo = '';
+    appFrame.onload = null;
     btnViewReview.classList.toggle('active', target === 'review');
+    btnViewPrototypes.classList.remove('active');
     btnViewShowcase.classList.toggle('active', target === 'showcase');
+    updateProtoBarUI();
     try {
       history.replaceState(null, '', location.pathname + location.search + (target === 'review' ? '#review' : '#showcase'));
     } catch (e) {}
@@ -514,6 +749,10 @@ input:focus {
     manifest = null;
     showcaseHtmlCache = null;
     reviewHtmlCache = null;
+    protoHtmlCache.clear();
+    currentView = '';
+    loadedProtoDemo = '';
+    protoBar.classList.remove('show');
     collabSession = null;
     delete window.__COLLAB__;
     shell.classList.remove('open');
@@ -525,9 +764,9 @@ input:focus {
     setTimeout(() => passInput.focus(), 50);
   }
 
-  window.__VAULT__ = { getBlob, getBlobUrl, getText, download, openNewTab, switchView, lock };
+  window.__VAULT__ = { getBlob, getBlobUrl, getText, download, openNewTab, switchView, openPrototype, lock };
 
-  async function finishUnlock(key, parsedManifest, saltHex, sessionObj, shouldRemember, preferredView) {
+  async function finishUnlock(key, parsedManifest, saltHex, sessionObj, shouldRemember, preferredView, protoOpts) {
     activeKey = key;
     manifest = parsedManifest;
     collabSession = sessionObj || null;
@@ -566,8 +805,8 @@ input:focus {
     shell.classList.add('open');
 
     const defaultView = collabSession ? 'review' : 'showcase';
-    const startView = (preferredView === 'review' || preferredView === 'showcase') ? preferredView : defaultView;
-    await switchView(startView);
+    const startView = (preferredView === 'review' || preferredView === 'showcase' || preferredView === 'prototypes') ? preferredView : defaultView;
+    await switchView(startView, protoOpts);
   }
 
   async function attemptServerSeatLogin(passcode) {
@@ -588,7 +827,7 @@ input:focus {
     }
   }
 
-  async function unlockWithCode(passcode, shouldRemember, preferredView) {
+  async function unlockWithCode(passcode, shouldRemember, preferredView, protoOpts) {
     unlockBtn.disabled = true;
     setStatus('Verifying access & unlocking vault…', false);
     try {
@@ -605,7 +844,7 @@ input:focus {
       const parsed = JSON.parse(textDecoder.decode(mPlain));
 
       const sessionObj = seat ? { token: seat.token, user: seat.user, expiresAt: seat.expiresAt } : null;
-      await finishUnlock(key, parsed, bytesToHex(salt), sessionObj, shouldRemember, preferredView);
+      await finishUnlock(key, parsed, bytesToHex(salt), sessionObj, shouldRemember, preferredView, protoOpts);
     } catch (err) {
       activeKey = null;
       manifest = null;
@@ -618,9 +857,10 @@ input:focus {
   }
 
   async function tryAutoUnlock() {
-    // Priority 1: 1-tap #review&k=<code> link (already stripped from address bar!)
+    // Priority 1: 1-tap #review&k=<code> or #prototypes&exp=EXP-01&k=<code> link (already stripped from address bar!)
+    const initProtoOpts = { demo: initHash.demo || currentProtoDemo, exp: initHash.exp || currentProtoExp };
     if (initHash.k) {
-      await unlockWithCode(initHash.k, true, initHash.view || 'review');
+      await unlockWithCode(initHash.k, true, initHash.view || 'review', initProtoOpts);
       return;
     }
     // Priority 2: 30-day remembered device session
@@ -641,7 +881,7 @@ input:focus {
       const mPlain = await decryptChunk(key, mRaw, 16);
       const parsed = JSON.parse(textDecoder.decode(mPlain));
       const sessionObj = (saved.collab && saved.collab.token && saved.collab.user) ? saved.collab : null;
-      await finishUnlock(key, parsed, bytesToHex(salt), sessionObj, true, initHash.view || '');
+      await finishUnlock(key, parsed, bytesToHex(salt), sessionObj, true, initHash.view || '', initProtoOpts);
     } catch {
       clearSavedSession();
       setStatus('', false);
@@ -651,30 +891,56 @@ input:focus {
   }
 
   btnViewReview.addEventListener('click', () => switchView('review'));
+  btnViewPrototypes.addEventListener('click', () => openPrototype(currentProtoDemo, currentProtoExp));
   btnViewShowcase.addEventListener('click', () => switchView('showcase'));
   btnTopLock.addEventListener('click', lock);
+
+  protoBar.querySelectorAll('[data-proto-demo]').forEach(btn => {
+    btn.addEventListener('click', () => openPrototype(btn.dataset.protoDemo, currentProtoExp));
+  });
+  protoBar.querySelectorAll('[data-proto-exp]').forEach(btn => {
+    btn.addEventListener('click', () => openPrototype('ios', btn.dataset.protoExp));
+  });
+  btnCopyProtoLink.addEventListener('click', async () => {
+    const shareUrl = location.origin + location.pathname + buildProtoHash(currentProtoDemo, currentProtoExp);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    btnCopyProtoLink.textContent = '✓ Copied';
+    setTimeout(() => { btnCopyProtoLink.textContent = '🔗 Copy Link'; }, 1500);
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const code = passInput.value;
     if (!code) return;
-    await unlockWithCode(code, rememberChk.checked, initHash.view || '');
+    await unlockWithCode(code, rememberChk.checked, initHash.view || '', { demo: initHash.demo || currentProtoDemo, exp: initHash.exp || currentProtoExp });
   });
 
   window.addEventListener('hashchange', async () => {
     const h = parseHashParams();
+    const protoOpts = { demo: h.demo || currentProtoDemo, exp: h.exp || currentProtoExp };
     if (h.k) {
-      const cleanHash = h.view ? ('#' + h.view) : '#review';
+      const cleanHash = h.view === 'prototypes'
+        ? buildProtoHash(protoOpts.demo, protoOpts.exp)
+        : (h.view ? ('#' + h.view) : '#review');
       try { history.replaceState(null, '', location.pathname + location.search + cleanHash); } catch (e) {}
       if (!activeKey) {
-        await unlockWithCode(h.k, true, h.view || 'review');
+        await unlockWithCode(h.k, true, h.view || 'review', protoOpts);
       } else if (h.view) {
-        await switchView(h.view);
+        await switchView(h.view, protoOpts);
       }
       return;
     }
-    if (activeKey && (h.view === 'review' || h.view === 'showcase')) {
-      await switchView(h.view);
+    if (activeKey && (h.view === 'review' || h.view === 'showcase' || h.view === 'prototypes')) {
+      await switchView(h.view, protoOpts);
     }
   });
 
